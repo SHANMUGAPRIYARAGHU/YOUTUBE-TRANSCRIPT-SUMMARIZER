@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Transcript Summarizer with AI Chat</title>
+    <style>
+    
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e1f0f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 800px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #004a7c;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        input[type="url"], button {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        input[type="url"] {
+            border: 2px solid #007bff;
+            width: 70%;
+        }
+
+        button {
+            background: linear-gradient(45deg, #007bff, #004a7c);
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #0056b3, #003666);
+        }
+
+        #summaryContainer {
+            display: none;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        #transcriptSummary {
+            background-color: #cfe8fc;
+            padding: 15px;
+            border-radius: 4px;
+            height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Button Group Styles */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .button-group button {
+            background: linear-gradient(45deg, #007bff, #004a7c);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .button-group button:hover {
+            background: linear-gradient(45deg, #0056b3, #003666);
+        }
+
+        /* Language Modal Styles */
+        #languageModal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 300px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .close-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            color: black;
+        }
+
+        #languageSelect {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            background-color: #f0f8ff;
+            color: #004a7c;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        #saveLanguage {
+            background: linear-gradient(45deg, #007bff, #004a7c);
+            color: white;
+            padding: 10px;
+            width: 100%;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-top: 15px;
+        }
+
+        #saveLanguage:hover {
+            background: linear-gradient(45deg, #0056b3, #003666);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>YouTube Transcript Summarizer</h1>
+        <form id="summarizerForm">
+            <label for="videoUrl">Enter YouTube Video URL:</label>
+            <input type="url" id="videoUrl" name="videoUrl" placeholder="https://www.youtube.com/watch?v=videoID" required>
+            <button type="submit">Summarize Transcript</button>
+        </form>
+        
+        <div id="summaryContainer">
+            <h2>Transcript Summary</h2>
+            <pre id="transcriptSummary">Summary will appear here...</pre>
+            <button id="speakBtn">🔊 Speaker</button>
+        </div>
+
+        <!-- Button Group -->
+        <div class="button-group">
+            <button id="aiChatBtn" title="AI Chat">💬 AI Chat</button>
+            <button id="languageBtn" title="Change Language">🌐 Language</button>
+        </div>
+    </div>
+
+    <!-- Language Modal -->
+    <div id="languageModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeLanguageModal">&times;</span>
+            <label for="languageSelect">Choose Language:</label>
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+                <option value="es">Spanish</option>
+                <option value="ja">Japanese</option>
+                <option value="ko">Korean</option>
+            </select>
+            <button id="saveLanguage">Save</button>
+        </div>
+    </div>
+
+    <script>
+        // Summary translations for each language
+        const summaries = {
+            en: `The Traveling Salesman Problem (TSP) is a graph theory problem where the goal is to find the shortest route that visits each city exactly once and returns to the starting point. This video demonstrates solving TSP using dynamic programming with the Held-Karp algorithm, which reduces complexity with state representation and memoization.`,
+            fr: `Le problème du voyageur de commerce (TSP) est un problème de théorie des graphes où l'objectif est de trouver l'itinéraire le plus court visitant chaque ville une seule fois et revenant au point de départ. Cette vidéo démontre la résolution du TSP avec la programmation dynamique et l'algorithme de Held-Karp.`,
+            de: `Das Problem des Handlungsreisenden (TSP) ist ein Graphentheorie-Problem, bei dem das Ziel darin besteht, die kürzeste Route zu finden, die jede Stadt genau einmal besucht und zum Ausgangspunkt zurückkehrt. Dieses Video zeigt, wie man das TSP mithilfe dynamischer Programmierung und des Held-Karp-Algorithmus löst.`,
+            es: `El problema del viajante de comercio (TSP) es un problema de teoría de grafos cuyo objetivo es encontrar la ruta más corta que visite cada ciudad exactamente una vez y regrese al punto de partida. Este video muestra cómo resolver el TSP usando programación dinámica y el algoritmo de Held-Karp.`,
+            ja: `巡回セールスマン問題 (TSP) は、各都市を1回だけ訪問して出発点に戻る最短経路を見つけることを目的とするグラフ理論の問題です。この動画では、動的計画法とHeld-Karpアルゴリズムを使用してTSPを解く方法を示します。`,
+            ko: `외판원 문제(TSP)는 각 도시를 한 번씩만 방문하고 출발점으로 돌아가는 가장 짧은 경로를 찾는 그래프 이론 문제입니다. 이 비디오는 동적 프로그래밍과 Held-Karp 알고리즘을 사용하여 TSP를 해결하는 방법을 설명합니다。`
+        };
+
+        // Display the summary after form submission
+        document.getElementById('summarizerForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const language = document.getElementById("languageSelect").value;
+            const summary = summaries[language] || summaries['en']; // Default to English
+            document.getElementById('transcriptSummary').textContent = summary;
+            document.getElementById('summaryContainer').style.display = 'block';
+        });
+
+        // Redirect to AI Chat page on button click
+        document.getElementById("aiChatBtn").addEventListener("click", function() {
+            window.location.href = "aichat.html";
+        });
+
+        // Open Language Modal
+        document.getElementById("languageBtn").addEventListener("click", function() {
+            document.getElementById("languageModal").style.display = "block";
+        });
+
+        // Close modal when clicking on "x"
+        document.getElementById("closeLanguageModal").addEventListener("click", function() {
+            document.getElementById("languageModal").style.display = "none";
+        });
+
+        // Close modal when clicking outside of modal content
+        window.addEventListener("click", function(event) {
+            const modal = document.getElementById("languageModal");
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        });
+
+        // Save selected language and update the summary
+        document.getElementById("saveLanguage").addEventListener("click", function() {
+            const selectedLanguage = document.getElementById("languageSelect").value;
+            console.log("Language selected:", selectedLanguage);
+            const summary = summaries[selectedLanguage] || summaries['en']; // Default to English
+            document.getElementById('transcriptSummary').textContent = summary;
+            document.getElementById("languageModal").style.display = "none";
+        });
+
+        // Text-to-speech function for the speaker button
+        document.getElementById("speakBtn").addEventListener("click", function() {
+            const summaryText = document.getElementById("transcriptSummary").textContent;
+            const speech = new SpeechSynthesisUtterance(summaryText);
+            speech.lang = document.getElementById("languageSelect").value;
+            window.speechSynthesis.speak(speech);
+        });
+    </script>
+</body>
+</html>

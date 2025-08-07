@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Transcript Summarizer with AI Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e1f0f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 800px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #004a7c;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        input[type="url"], button {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        #summaryContainer {
+            display: none;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        #transcriptSummary {
+            background-color: #cfe8fc;
+            padding: 15px;
+            border-radius: 4px;
+            height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 8px;
+        }
+
+        .close-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            color: black;
+        }
+
+        #chatOutput {
+            background-color: #e1f0f9;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            height: 150px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>YouTube Transcript Summarizer</h1>
+        <form id="summarizerForm">
+            <label for="videoUrl">Enter YouTube Video URL:</label>
+            <input type="url" id="videoUrl" name="videoUrl" placeholder="https://www.youtube.com/watch?v=videoID" required>
+            <button type="submit">Summarize Transcript</button>
+        </form>
+        
+        <div id="summaryContainer">
+            <h2>Transcript Summary</h2>
+            <pre id="transcriptSummary">Summary will appear here...</pre>
+            <button id="aiChatBtn">Ask AI Chat about Summary</button>
+        </div>
+    </div>
+
+    <!-- AI Chat Modal -->
+    <div id="aiChatModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>AI Chat</h2>
+            <p>Ask any questions related to the summarized content:</p>
+            <input type="text" id="chatInput" placeholder="Type your question here..." />
+            <button id="sendChat">Send</button>
+            <div id="chatOutput">AI response will appear here...</div>
+        </div>
+    </div>
+
+    <script>
+        // Display the summary after form submission (placeholder)
+        document.getElementById('summarizerForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const summary = "The video Traveling Salesman Problem using Dynamic Programming DAA explains the Traveling Salesman Problem TSP a fundamental graph theory problem. The TSP aims to find the shortest route that visits each city exactly once and returns to the starting point.";
+            document.getElementById('transcriptSummary').textContent = summary;
+            document.getElementById('summaryContainer').style.display = 'block';
+        });
+
+        // AI Chat Modal
+        const aiChatModal = document.getElementById("aiChatModal");
+        const aiChatBtn = document.getElementById("aiChatBtn");
+        const closeModal = document.getElementsByClassName("close-modal")[0];
+        const chatOutput = document.getElementById("chatOutput");
+
+        // Open AI Chat Modal
+        aiChatBtn.onclick = function() {
+            aiChatModal.style.display = "block";
+        };
+
+        // Close Modal
+        closeModal.onclick = function() {
+            aiChatModal.style.display = "none";
+        };
+
+        // Close Modal on clicking outside
+        window.onclick = function(event) {
+            if (event.target === aiChatModal) {
+                aiChatModal.style.display = "none";
+            }
+        };
+
+        // Predefined Q&A logic
+        const predefinedQA = {
+            "what is tsp?": "TSP stands for Traveling Salesman Problem. It is a graph theory problem that aims to find the shortest route visiting each city exactly once and returning to the starting point.",
+            "what is dynamic programming?": "Dynamic programming is a method for solving problems by breaking them into subproblems, solving each subproblem once, and storing the results for future reference.",
+            "what is the held-karp algorithm?": "The Held-Karp algorithm is a dynamic programming approach used to solve the TSP efficiently by reducing exponential complexity through state representation and memoization."
+        };
+
+        // Send Chat Button Logic
+        document.getElementById("sendChat").addEventListener("click", function() {
+            const question = document.getElementById("chatInput").value.toLowerCase().trim();
+            let aiResponse;
+
+            // Match user input with predefined Q&A
+            if (predefinedQA[question]) {
+                aiResponse = predefinedQA[question];
+            } else {
+                aiResponse = "I'm sorry, I don't have an answer for that. Please try asking something else.";
+            }
+
+            // Display response
+            chatOutput.textContent = aiResponse;
+
+            // Clear input
+            document.getElementById("chatInput").value = "";
+        });
+    </script>
+</body>
+</html>
